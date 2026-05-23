@@ -17,7 +17,7 @@ public class DataExtractorService {
             @Qualifier("jsonExtractor") DataExtractor json,
             @Qualifier("xmlExtractor") DataExtractor xml,
             @Qualifier("yamlExtractor") DataExtractor yaml,
-            CacheService cacheService
+            @Qualifier("dbCacheService") CacheService cacheService
     ) {
         extractors = Map.of(
                 "json", json,
