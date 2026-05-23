@@ -10,30 +10,35 @@ import java.util.Map;
 public class DataExtractorService {
 
     private final Map<String, DataExtractor> extractors;
+    private final CacheService cacheService;
 
     @Autowired
     public DataExtractorService(
             @Qualifier("jsonExtractor") DataExtractor json,
             @Qualifier("xmlExtractor") DataExtractor xml,
-            @Qualifier("yamlExtractor") DataExtractor yaml
+            @Qualifier("yamlExtractor") DataExtractor yaml,
+            CacheService cacheService
     ) {
         extractors = Map.of(
                 "json", json,
                 "xml", xml,
                 "yaml", yaml
         );
+        this.cacheService = cacheService;
     }
 
     public DataExtractResponse extract(DataExtractRequest request) {
-        DataExtractor extractor = extractors.get(request.getType().toLowerCase());
-        if (extractor == null) {
-            return DataExtractResponse.error("Unsupported type: " + request.getType());
-        }
-        try {
-            String value = extractor.extract(request.getData(), request.getPath());
-            return DataExtractResponse.value(value);
-        } catch (Exception e) {
-            return DataExtractResponse.error(e.getMessage());
-        }
+        return cacheService.getOrCompute(request, req -> {
+            DataExtractor extractor = extractors.get(req.getType().toLowerCase());
+            if (extractor == null) {
+                return DataExtractResponse.error("Unsupported type: " + req.getType());
+            }
+            try {
+                String value = extractor.extract(req.getData(), req.getPath());
+                return DataExtractResponse.value(value);
+            } catch (Exception e) {
+                return DataExtractResponse.error(e.getMessage());
+            }
+        });
     }
 }
