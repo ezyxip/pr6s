@@ -20,6 +20,7 @@ repositories {
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml")
+    implementation("org.yaml:snakeyaml")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
